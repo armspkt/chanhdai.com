@@ -1,8 +1,8 @@
-import { Volume2Icon } from "lucide-react"
 import type { JSX } from "react"
+import { Volume2Icon } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
 import {
   LaravelIcon,
   NextJSIcon,
@@ -13,7 +13,7 @@ import {
 
 export function Hero01() {
   return (
-    <div className="relative w-screen overflow-hidden pb-8">
+    <div className="relative w-screen overflow-hidden py-8">
       <div className="container mx-auto max-sm:px-2">
         <div className="screen-line-top screen-line-bottom border-x border-line md:hidden">
           <svg
@@ -217,7 +217,7 @@ function MainContent({ className }: { className?: string }) {
         className
       )}
     >
-      <h1 className="mb-4 font-heading text-[2.5rem] leading-none font-semibold tracking-tight text-foreground sm:mb-6 sm:text-6xl md:text-5xl lg:text-6xl xl:text-7xl">
+      <h1 className="mb-4 font-heading text-[2.5rem]/none font-medium tracking-tight text-foreground sm:mb-6 sm:text-6xl md:text-5xl lg:text-6xl xl:text-7xl">
         Plan. Build. Ship.
       </h1>
 

@@ -1,18 +1,20 @@
-import { ArrowUpRightIcon } from "lucide-react"
+"use client"
 
+import { useRef } from "react"
+import Link from "next/link"
+import { ArrowRightIcon } from "lucide-react"
+import { useInView, usePageInView } from "motion/react"
+
+import { cn } from "@/lib/utils"
+import { useMediaQuery } from "@/hooks/use-media-query"
+import { Button } from "@/components/base/ui/button"
+import type { MarqueeContentProps } from "@/components/kibo-ui/marquee"
 import {
   Marquee,
   MarqueeContent,
   MarqueeFade,
   MarqueeItem,
 } from "@/components/kibo-ui/marquee"
-import { Button } from "@/components/ui/button"
-import { Panel } from "@/features/portfolio/components/panel"
-import {
-  TESTIMONIALS_1,
-  TESTIMONIALS_2,
-} from "@/features/portfolio/data/testimonials"
-import type { Testimonial as TestimonialType } from "@/features/portfolio/types/testimonials"
 import {
   Testimonial,
   TestimonialAuthor,
@@ -22,127 +24,193 @@ import {
   TestimonialAvatarImg,
   TestimonialAvatarRing,
   TestimonialQuote,
-} from "@/registry/components/testimonial"
-import { TestimonialSpotlight } from "@/registry/components/testimonial-spotlight"
-import { Twemoji } from "@/registry/components/twemoji/twemoji"
+} from "@/registry/transformed/components/testimonial"
+import { TestimonialSpotlight } from "@/registry/transformed/components/testimonial-spotlight"
+import { Twemoji } from "@/registry/transformed/components/twemoji/twemoji"
+import { SOCIAL } from "@/features/portfolio/data/social-links"
+import {
+  TESTIMONIALS_1,
+  TESTIMONIALS_2,
+} from "@/features/portfolio/data/testimonials"
+import type { Testimonial as TestimonialType } from "@/features/portfolio/types/testimonials"
 
-function compareFn(a: TestimonialType, b: TestimonialType) {
-  return a.date.localeCompare(b.date, undefined, { numeric: true })
-}
+import { Panel, PanelContent, PanelHeader, PanelTitle } from "./panel"
 
-const FEATURED_TESTIMONIALS = [
-  ...TESTIMONIALS_1.filter((item) => item.isFeatured),
-  ...TESTIMONIALS_2.filter((item) => item.isFeatured),
-].sort(compareFn)
+const ID = "testimonials"
+
+const TESTIMONIALS = [...TESTIMONIALS_1, ...TESTIMONIALS_2].sort(
+  (a, b) => Number(a.order ?? 999) - Number(b.order ?? 999)
+)
+
+const TESTIMONIALS_MOBILE = TESTIMONIALS.slice(0, 8)
+
+const TESTIMONIALS_FEATURED = TESTIMONIALS.filter((item) => item.isFeatured)
+
+const TESTIMONIALS_1_FILTERED = TESTIMONIALS_1.filter(
+  (item) => !item.isFeatured
+)
+
+const TESTIMONIALS_2_FILTERED = TESTIMONIALS_2.filter(
+  (item) => !item.isFeatured
+)
 
 export function Testimonials() {
-  return (
-    <Panel
-      id="testimonials"
-      className="before:content-none after:content-none [&_.rfm-initial-child-container]:items-stretch! [&_.rfm-marquee]:items-stretch!"
-    >
-      <h2 className="sr-only">Testimonials</h2>
+  const ref = useRef<HTMLDivElement>(null)
+  const isPageInView = usePageInView()
+  const isInView = useInView(ref)
+  const isDesktop = useMediaQuery("(min-width: 40rem)") // sm breakpoint
+  const play = isPageInView && isInView && isDesktop
 
-      <div className="grid gap-2 px-2 sm:grid-cols-2">
-        {FEATURED_TESTIMONIALS.map((item) => (
-          <a
-            key={item.url}
-            className="flex"
-            href={item.url}
-            target="_blank"
-            rel="noopener"
-          >
-            <TestimonialSpotlight className="flex-1 bg-accent-muted">
-              <TestimonialItem {...item} />
-            </TestimonialSpotlight>
+  return (
+    <Panel ref={ref} id={ID}>
+      <PanelHeader>
+        <PanelTitle>
+          Trusted by
+          <span className="block sm:hidden" /> top builders on{" "}
+          <a href={SOCIAL.x.href} target="_blank" rel="noopener" aria-label="X">
+            𝕏
           </a>
+        </PanelTitle>
+      </PanelHeader>
+
+      <div className="grid gap-4 py-4 sm:hidden">
+        {TESTIMONIALS_MOBILE.map((item) => (
+          <TestimonialItem
+            key={item.url}
+            className="screen-line-top screen-line-bottom"
+            {...item}
+          />
         ))}
       </div>
 
-      <div className="flex h-2 w-full" />
-
-      <TestimonialList data={TESTIMONIALS_1} />
-
-      <div className="flex h-2 w-full" />
-
-      <TestimonialList data={TESTIMONIALS_2} direction="right" />
-
-      <div className="absolute right-0 bottom-0 z-10 -translate-x-2 rounded-lg bg-background ring-1 ring-background">
-        <Button className="size-7" variant="outline" size="icon-sm" asChild>
-          <a
-            href="/testimonials"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="View more testimonials"
+      <PanelContent className="hidden gap-1 sm:grid sm:grid-cols-2">
+        {TESTIMONIALS_FEATURED.map((item) => (
+          <TestimonialSpotlight
+            key={item.url}
+            className="bg-background inset-ring-foreground/20 [--spotlight-size:50%]"
           >
-            <ArrowUpRightIcon />
-          </a>
+            <TestimonialItem {...item} showIcon />
+          </TestimonialSpotlight>
+        ))}
+
+        <TestimonialsMarquee
+          className="sm:col-span-2"
+          data={TESTIMONIALS_1_FILTERED}
+          play={play}
+        />
+
+        <TestimonialsMarquee
+          className="sm:col-span-2"
+          data={TESTIMONIALS_2_FILTERED}
+          direction="right"
+          play={play}
+        />
+      </PanelContent>
+
+      <div className="screen-line-top flex justify-center py-2">
+        <Button
+          className="gap-2 pr-2.5 pl-3"
+          variant="secondary"
+          size="sm"
+          nativeButton={false}
+          render={<Link href="/testimonials" />}
+        >
+          All builders
+          <ArrowRightIcon />
         </Button>
       </div>
     </Panel>
   )
 }
 
-function TestimonialList({
+function TestimonialsMarquee({
   data,
   direction,
+  play,
+  className,
 }: {
   data: TestimonialType[]
-  direction?: "right" | "left"
+  direction?: MarqueeContentProps["direction"]
+  play?: boolean
+  className?: string
 }) {
   return (
-    <Marquee>
+    <Marquee className={className}>
       <MarqueeFade side="left" />
       <MarqueeFade side="right" />
 
-      <MarqueeContent direction={direction}>
-        {data
-          .filter((item) => !item.isFeatured)
-          .sort(compareFn)
-          .map((item) => (
-            <MarqueeItem
-              key={item.url}
-              className="mx-1 h-full max-w-xs min-w-2xs"
-              style={item.style}
-            >
-              <a
-                href={item.url}
-                target="_blank"
-                rel="noopener"
-                className="block h-full rounded-xl ring-1 ring-foreground/10 transition-[background-color] ease-out ring-inset hover:bg-accent-muted"
-              >
-                <TestimonialItem {...item} />
-              </a>
-            </MarqueeItem>
-          ))}
+      <MarqueeContent
+        className="[&_.rfm-initial-child-container]:items-stretch! [&_.rfm-marquee]:items-stretch!"
+        play={play}
+        pauseOnHover={false}
+        direction={direction}
+        speed={30}
+      >
+        {data.map((item) => (
+          <MarqueeItem
+            key={item.url}
+            className="mx-0.5 h-full w-xs rounded-xl bg-background inset-ring-1 inset-ring-border transition-[background-color] ease-out hover:bg-accent-muted"
+          >
+            <TestimonialItem {...item} />
+          </MarqueeItem>
+        ))}
       </MarqueeContent>
     </Marquee>
   )
 }
 
 function TestimonialItem({
+  className,
   authorAvatar,
   authorName,
   authorTagline,
+  url,
   quote,
-}: TestimonialType) {
+  icon,
+  showIcon = false,
+}: TestimonialType & { className?: string; showIcon?: boolean }) {
   return (
-    <Testimonial>
-      <TestimonialQuote className="min-h-14">
+    <Testimonial className={cn("group/testimonial relative", className)}>
+      <TestimonialQuote className="font-serif text-base">
         <p>
-          <Twemoji>{quote}</Twemoji>
+          <Twemoji className="grayscale transition-[filter] duration-300 ease-[cubic-bezier(0.42,0,0.58,1)] group-hover/testimonial:grayscale-0">
+            {quote}
+          </Twemoji>
         </p>
       </TestimonialQuote>
 
       <TestimonialAuthor>
         <TestimonialAvatar>
-          <TestimonialAvatarImg src={authorAvatar} alt={authorName} />
+          <TestimonialAvatarImg
+            className="grayscale transition-[filter] duration-300 ease-[cubic-bezier(0.42,0,0.58,1)] group-hover/testimonial:grayscale-0"
+            src={authorAvatar}
+            alt={authorName}
+          />
           <TestimonialAvatarRing />
         </TestimonialAvatar>
 
-        <TestimonialAuthorName>{authorName}</TestimonialAuthorName>
+        <TestimonialAuthorName>
+          <a href={url} target="_blank" rel="noopener">
+            <span className="absolute inset-0" aria-hidden />
+            {authorName}
+          </a>
+          {/* {isVerified && (
+            <TestimonialVerifiedBadge className="text-info">
+              <VerifiedIcon />
+            </TestimonialVerifiedBadge>
+          )} */}
+        </TestimonialAuthorName>
         <TestimonialAuthorTagline>{authorTagline}</TestimonialAuthorTagline>
       </TestimonialAuthor>
+
+      {showIcon && icon && (
+        <div
+          className="pointer-events-none absolute right-3 bottom-3 flex size-8 items-center justify-center [&_svg]:size-4 [&_svg]:text-muted-foreground/80"
+          aria-hidden
+        >
+          {icon}
+        </div>
+      )}
     </Testimonial>
   )
 }

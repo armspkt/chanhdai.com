@@ -1,23 +1,26 @@
-import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react"
-import type { Metadata } from "next"
-import Link from "next/link"
 import { cache } from "react"
+import type { Metadata, Route } from "next"
+import Link from "next/link"
+import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react"
+import type { SoftwareSourceCode, WithContext } from "schema-dts"
 
-import { BlockDisplay } from "@/app/(preview)/components/block-display"
+import { JSON_LD_ID } from "@/config/json-ld"
+import { blockCategories } from "@/config/registry"
+import { LICENSE, SOURCE_CODE_GITHUB_URL, X_HANDLE } from "@/config/site"
+import { getAllBlockStaticParams } from "@/lib/blocks"
+import { jsonLdBreadcrumbList, JsonLdScript } from "@/lib/json-ld"
+import { getRegistryItem } from "@/lib/registry"
+import { absoluteUrl } from "@/lib/utils"
+import { Kbd } from "@/components/ui/kbd"
+import { Button } from "@/components/base/ui/button"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/base/ui/tooltip"
-import { Button } from "@/components/ui/button"
-import { Kbd } from "@/components/ui/kbd"
-import { registryCategories } from "@/config/registry"
-import { X_HANDLE } from "@/config/site"
-import { PostKeyboardShortcuts } from "@/features/blog/components/post-keyboard-shortcuts"
-import { PostShareMenu } from "@/features/blog/components/post-share-menu"
-import { getAllBlockStaticParams } from "@/lib/blocks"
-import { getRegistryItem } from "@/lib/registry"
-import { cn } from "@/lib/utils"
+import { BlockDisplay } from "@/app/(preview)/components/block-display"
+import { DocKeyboardShortcuts } from "@/features/doc/components/doc-keyboard-shortcuts"
+import { DocShareMenu } from "@/features/doc/components/doc-share-menu"
 
 export const revalidate = false
 export const dynamic = "force-static"
@@ -75,6 +78,42 @@ export async function generateMetadata({
   }
 }
 
+function getSoftwareSourceCodeJsonLd(
+  category: string,
+  item: { name: string; description?: string; meta?: { createdAt?: string } }
+): WithContext<SoftwareSourceCode> {
+  const blockUrl = `/blocks/${category}/${item.name}`
+  const description = item.description ?? ""
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "@id": absoluteUrl(blockUrl),
+    name: item.name,
+    description,
+    image: absoluteUrl(
+      `/og/simple?title=${encodeURIComponent(item.name)}&description=${encodeURIComponent(description)}`
+    ),
+    url: absoluteUrl(blockUrl),
+    datePublished: item.meta?.createdAt
+      ? new Date(item.meta.createdAt).toISOString()
+      : undefined,
+    codeRepository: SOURCE_CODE_GITHUB_URL,
+    programmingLanguage: [{ "@type": "ComputerLanguage", name: "TypeScript" }],
+    runtimePlatform: "React 19",
+    codeSampleType: "full (compile ready) solution",
+    keywords: ["react", "shadcn", "block"],
+    license: LICENSE.url,
+    author: { "@id": JSON_LD_ID.person },
+    isPartOf: {
+      "@type": "CollectionPage",
+      "@id": absoluteUrl("/blocks"),
+      name: "Blocks",
+      url: absoluteUrl("/blocks"),
+    },
+  }
+}
+
 export default async function BlockViewPage({
   params,
 }: PageProps<"/blocks/[category]/[name]">) {
@@ -87,13 +126,40 @@ export default async function BlockViewPage({
     `${category}/${name}`
   )
 
-  const categoryItem = registryCategories.find((c) => c.slug === category)
+  const categoryItem = blockCategories.find((c) => c.name === category)
+
+  const item = await getCachedRegistryItem(name)
 
   return (
     <>
-      <PostKeyboardShortcuts
-        previous={previous ? `/blocks/${previous}` : null}
-        next={next ? `/blocks/${next}` : null}
+      {item && (
+        <JsonLdScript data={getSoftwareSourceCodeJsonLd(category, item)} />
+      )}
+
+      <JsonLdScript
+        data={jsonLdBreadcrumbList([
+          {
+            name: "Home",
+            href: "/",
+          },
+          {
+            name: "Blocks",
+            href: "/blocks",
+          },
+          {
+            name: categoryItem?.title || category,
+            href: `/blocks/${category}`,
+          },
+          {
+            name,
+            href: `/blocks/${category}/${name}`,
+          },
+        ])}
+      />
+
+      <DocKeyboardShortcuts
+        previous={previous ? (`/blocks/${previous}` as Route) : null}
+        next={next ? (`/blocks/${next}` as Route) : null}
       />
 
       <div className="screen-line-bottom flex h-px" />
@@ -103,16 +169,17 @@ export default async function BlockViewPage({
           className="h-7 gap-2 border-none px-0 text-muted-foreground hover:text-foreground"
           variant="link"
           size="sm"
-          asChild
-        >
-          <Link href={`/blocks/${category}`}>
-            <ArrowLeftIcon />
-            {categoryItem?.name || "Blocks"}
-          </Link>
-        </Button>
+          nativeButton={false}
+          render={
+            <Link href={`/blocks/${category}`}>
+              <ArrowLeftIcon />
+              {categoryItem?.title || "Blocks"}
+            </Link>
+          }
+        />
 
         <div className="flex items-center gap-2">
-          <PostShareMenu title={name} url={`/blocks/${category}/${name}`} />
+          <DocShareMenu title={name} url={`/blocks/${category}/${name}`} />
 
           {previous && (
             <Tooltip>
@@ -122,15 +189,16 @@ export default async function BlockViewPage({
                     className="size-7 border-none"
                     variant="secondary"
                     size="icon-sm"
-                    asChild
-                  >
-                    <Link
-                      href={`/blocks/${previous}`}
-                      aria-label="Previous Block"
-                    >
-                      <ArrowLeftIcon />
-                    </Link>
-                  </Button>
+                    nativeButton={false}
+                    render={
+                      <Link
+                        href={`/blocks/${previous}`}
+                        aria-label="Previous Block"
+                      >
+                        <ArrowLeftIcon />
+                      </Link>
+                    }
+                  />
                 }
               />
               <TooltipContent className="pr-2 pl-3">
@@ -152,12 +220,13 @@ export default async function BlockViewPage({
                     className="size-7 border-none"
                     variant="secondary"
                     size="icon-sm"
-                    asChild
-                  >
-                    <Link href={`/blocks/${next}`} aria-label="Next Block">
-                      <ArrowRightIcon />
-                    </Link>
-                  </Button>
+                    nativeButton={false}
+                    render={
+                      <Link href={`/blocks/${next}`} aria-label="Next Block">
+                        <ArrowRightIcon />
+                      </Link>
+                    }
+                  />
                 }
               />
               <TooltipContent className="pr-2 pl-3">
@@ -179,12 +248,7 @@ export default async function BlockViewPage({
 
       <div className="screen-line-top h-px" />
 
-      <div
-        className={cn(
-          "relative h-8 before:absolute before:-left-[100vw] before:-z-1 before:h-full before:w-[200vw]",
-          "before:bg-[repeating-linear-gradient(315deg,var(--pattern-foreground)_0,var(--pattern-foreground)_1px,transparent_0,transparent_50%)] before:bg-size-[10px_10px] before:[--pattern-foreground:var(--color-line)]/56"
-        )}
-      />
+      <div className="stripe-divider" />
     </>
   )
 }

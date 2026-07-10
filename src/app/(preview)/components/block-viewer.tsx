@@ -1,6 +1,5 @@
 "use client"
 
-import { CheckIcon, ChevronRightIcon } from "lucide-react"
 import React, {
   createContext,
   useContext,
@@ -9,6 +8,9 @@ import React, {
   useRef,
   useState,
 } from "react"
+import { getRegistryItemNamespace, getRegistryItemUrl } from "@/utils/registry"
+import { IconCheck, IconCopy, IconX } from "@tabler/icons-react"
+import { CheckIcon, ChevronRightIcon } from "lucide-react"
 import type { PanelImperativeHandle } from "react-resizable-panels"
 import type {
   RegistryItem,
@@ -17,9 +19,49 @@ import type {
 } from "shadcn/schema"
 import type { z } from "zod"
 
-import { sendToIframe } from "@/app/(preview)/hooks/use-iframe-sync"
-import type { PreviewSearchParams } from "@/app/(preview)/lib/search-params"
-import { serializePreviewSearchParams } from "@/app/(preview)/lib/search-params"
+import { trackEvent } from "@/lib/events"
+import type {
+  createFileTreeForRegistryItemFiles,
+  FileTree,
+} from "@/lib/registry"
+import { cn } from "@/lib/utils"
+import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command"
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from "@/components/ui/resizable"
+import { Button } from "@/components/base/ui/button"
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/base/ui/collapsible"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/base/ui/popover"
+import { Separator } from "@/components/base/ui/separator"
+import {
+  Sidebar,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarProvider,
+} from "@/components/base/ui/sidebar"
 import {
   Tabs,
   TabsContent,
@@ -33,53 +75,22 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/base/ui/tooltip"
-import { getIconForLanguageExtension, Icons } from "@/components/icons"
-import { Button } from "@/components/ui/button"
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible"
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
-import {
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-} from "@/components/ui/resizable"
-import { Separator } from "@/components/ui/separator"
-import {
-  Sidebar,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarProvider,
-} from "@/components/ui/sidebar"
+  DesktopIcon,
+  FolderIcon,
+  FolderOpenIcon,
+  FullScreenIcon,
+  getIconForLanguageExtension,
+  RefreshIcon,
+  SmartPhoneIcon,
+  TabletIcon,
+  TerminalIcon,
+} from "@/components/icons"
 import { OpenInV0Button } from "@/components/v0-open-button"
-import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
-import { trackEvent } from "@/lib/events"
-import type {
-  createFileTreeForRegistryItemFiles,
-  FileTree,
-} from "@/lib/registry"
-import { cn } from "@/lib/utils"
 import { CopyButton, CopyStateIcon } from "@/registry/components/copy-button"
-import { getRegistryItemNamespace, getRegistryItemUrl } from "@/utils/registry"
+import { sendToIframe } from "@/app/(preview)/hooks/use-iframe-sync"
+import type { PreviewSearchParams } from "@/app/(preview)/lib/search-params"
+import { serializePreviewSearchParams } from "@/app/(preview)/lib/search-params"
 
 type View = "preview" | "code"
 
@@ -219,8 +230,12 @@ function BlockViewerToolbar() {
   return (
     <div className="flex w-full items-center gap-2 px-2 max-lg:hidden">
       <TabsList>
-        <TabsTrigger value="preview">Preview</TabsTrigger>
-        <TabsTrigger value="code">Code</TabsTrigger>
+        <TabsTrigger className="px-3" value="preview">
+          Preview
+        </TabsTrigger>
+        <TabsTrigger className="px-3" value="code">
+          Code
+        </TabsTrigger>
         <TabsIndicator />
       </TabsList>
 
@@ -253,15 +268,15 @@ function BlockViewerToolbar() {
             }}
           >
             <ToggleGroupItem aria-label="Mobile" value="30%">
-              <Icons.smartPhone />
+              <SmartPhoneIcon />
             </ToggleGroupItem>
 
             <ToggleGroupItem aria-label="Tablet" value="60%">
-              <Icons.tablet />
+              <TabletIcon />
             </ToggleGroupItem>
 
             <ToggleGroupItem aria-label="Desktop" value="100%">
-              <Icons.desktop />
+              <DesktopIcon />
             </ToggleGroupItem>
           </ToggleGroup>
 
@@ -274,25 +289,26 @@ function BlockViewerToolbar() {
             className="rounded-sm border-none dark:hover:bg-muted"
             variant="ghost"
             size="icon-xs"
-            asChild
-          >
-            <a
-              href={serializePreviewSearchParams(`/preview/${item.name}`, {
-                theme,
-              })}
-              target="_blank"
-              rel="noopener"
-              aria-label="Open in New Tab"
-              onClick={() =>
-                trackEvent({
-                  name: "block_viewer_open_preview",
-                  properties: { block: item.name },
-                })
-              }
-            >
-              <Icons.fullScreen className="size-4" />
-            </a>
-          </Button>
+            nativeButton={false}
+            render={
+              <a
+                href={serializePreviewSearchParams(`/preview/${item.name}`, {
+                  theme,
+                })}
+                target="_blank"
+                rel="noopener"
+                aria-label="Open in New Tab"
+                onClick={() =>
+                  trackEvent({
+                    name: "block_viewer_open_preview",
+                    properties: { block: item.name },
+                  })
+                }
+              >
+                <FullScreenIcon className="size-4" />
+              </a>
+            }
+          />
 
           <Separator
             orientation="vertical"
@@ -313,7 +329,7 @@ function BlockViewerToolbar() {
               })
             }}
           >
-            <Icons.refresh className="size-4" />
+            <RefreshIcon className="size-4" />
           </Button>
         </div>
 
@@ -323,7 +339,7 @@ function BlockViewerToolbar() {
         />
 
         <Button
-          className="w-fit gap-1.5 px-2 font-mono text-[0.8125rem] shadow-none will-change-transform active:scale-none [&_svg]:text-muted-foreground"
+          className="w-fit gap-1.5 px-2 font-mono text-[0.8125rem] font-normal shadow-none active:scale-none [&_svg]:text-muted-foreground"
           variant="outline"
           size="sm"
           onClick={() => {
@@ -337,7 +353,7 @@ function BlockViewerToolbar() {
         >
           <CopyStateIcon
             state={state}
-            idleIcon={<Icons.terminal />}
+            idleIcon={<TerminalIcon />}
             doneIcon={<CheckIcon />}
           />
           <span>
@@ -372,7 +388,7 @@ function BlockViewerView() {
         <ResizablePanelGroup orientation="horizontal">
           <ResizablePanel
             panelRef={resizablePanelRef}
-            className="relative overflow-hidden rounded-xl after:pointer-events-none after:absolute after:inset-0 after:rounded-xl after:ring-1 after:ring-foreground/10 after:ring-inset"
+            className="relative overflow-hidden rounded-xl after:pointer-events-none after:absolute after:inset-0 after:rounded-xl after:inset-ring-1 after:inset-ring-foreground/10"
             minSize="30%"
             defaultSize="100%"
           >
@@ -380,7 +396,11 @@ function BlockViewerView() {
           </ResizablePanel>
 
           <ResizableHandle
-            className="relative w-2 bg-transparent p-0 after:absolute after:top-1/2 after:right-0 after:h-12 after:w-1.5 after:-translate-y-1/2 after:rounded-full after:bg-border after:transition-all hover:after:bg-zinc-300 focus-visible:ring-0 focus-visible:ring-offset-0 dark:hover:after:bg-zinc-700"
+            className={cn(
+              "relative w-2 -translate-x-4 bg-transparent p-0 focus-visible:ring-0 focus-visible:ring-offset-0",
+              "after:absolute after:top-1/2 after:left-0.5 after:h-12 after:w-1.5 after:translate-x-0 after:-translate-y-1/2 after:rounded-full after:bg-foreground/10 after:transition-all",
+              "data-[separator=active]:after:scale-y-125 data-[separator=active]:after:bg-foreground/30 data-[separator=hover]:after:bg-foreground/20"
+            )}
             disableDoubleClick
           />
 
@@ -465,24 +485,22 @@ function BlockViewerCode() {
       </div>
 
       <figure
-        className="my-0 flex min-w-0 flex-1 flex-col overflow-hidden border"
+        className="my-0 flex min-w-0 flex-1 flex-col overflow-hidden"
         data-rehype-pretty-code-figure=""
       >
         <figcaption
           data-rehype-pretty-code-title
           data-language={language}
-          className="h-10 shrink-0 pe-1.5"
+          className="h-10 shrink-0"
         >
           {getIconForLanguageExtension(language)}
-          <p className="truncate">{file.target}</p>
-          <div className="ml-auto flex">
-            <BlockCopyCodeButton />
-          </div>
+          <span className="truncate">{file.target}</span>
+          <BlockCopyCodeButton />
         </figcaption>
 
         <div
           key={file?.path}
-          className="no-scrollbar overflow-y-auto"
+          className="h-full overflow-hidden rounded-[9px] border bg-code [&_pre]:no-scrollbar [&_pre]:h-full [&_pre]:scroll-fade [&_pre]:overflow-y-auto"
           dangerouslySetInnerHTML={{ __html: file?.highlightedContent ?? "" }}
         />
       </figure>
@@ -498,13 +516,16 @@ function BlockViewerFileTree() {
   }
 
   return (
-    <SidebarProvider className="flex min-h-full flex-col [--sidebar:var(--code)] dark:[--sidebar-accent:var(--muted)]/50">
-      <Sidebar collapsible="none" className="w-full flex-1 rounded-xl border">
-        <SidebarGroupLabel className="h-10 rounded-none border-b px-4 text-sm">
-          Explorer
+    <SidebarProvider className="flex min-h-full flex-col [--sidebar:var(--surface)] dark:[--sidebar-accent:var(--muted)]/50">
+      <Sidebar
+        collapsible="none"
+        className="w-full flex-1 rounded-xl p-1 pt-0 inset-ring-1 inset-ring-border/64"
+      >
+        <SidebarGroupLabel className="h-10 rounded-none px-4 text-sm">
+          Files
         </SidebarGroupLabel>
 
-        <SidebarGroup className="px-0">
+        <SidebarGroup className="flex-1 rounded-[9px] border bg-background px-0">
           <SidebarGroupContent>
             <SidebarMenu className="translate-x-0 gap-px">
               {tree.map((file, index) => (
@@ -527,7 +548,7 @@ function Tree({ item, index }: { item: FileTree; index: number }) {
       <SidebarMenuItem>
         <SidebarMenuButton
           data-index={index}
-          className="rounded-none pl-(--index) whitespace-nowrap data-active:font-normal"
+          className="rounded-none pl-(--index) whitespace-nowrap data-active:font-normal [&_svg]:text-muted-foreground"
           style={
             {
               "--index": `${index * (index === 2 ? 1.2 : 1.3)}rem`,
@@ -547,26 +568,28 @@ function Tree({ item, index }: { item: FileTree; index: number }) {
   return (
     <SidebarMenuItem>
       <Collapsible
-        className="group/collapsible flex flex-col gap-px [&[data-state=open]>button>svg:first-child]:rotate-90"
+        className="group/collapsible flex flex-col gap-px data-open:[&>button>svg:first-child]:rotate-90"
         defaultOpen
       >
-        <CollapsibleTrigger asChild>
-          <SidebarMenuButton
-            className={cn(
-              "rounded-none pl-(--index) whitespace-nowrap",
-              "data-[state=closed]:*:data-[slot=folder]:block data-[state=open]:*:data-[slot=folder-open]:block"
-            )}
-            style={
-              {
-                "--index": `${index * (index === 1 ? 1 : 1.2)}rem`,
-              } as React.CSSProperties
-            }
-          >
-            <ChevronRightIcon className="text-muted-foreground transition-transform" />
-            <Icons.folder data-slot="folder" className="hidden" />
-            <Icons.folderOpen data-slot="folder-open" className="hidden" />
-            {item.name}
-          </SidebarMenuButton>
+        <CollapsibleTrigger
+          render={
+            <SidebarMenuButton
+              className={cn(
+                "rounded-none pl-(--index) whitespace-nowrap [&_svg]:text-muted-foreground",
+                "aria-[expanded=false]:*:data-[slot=folder]:block aria-expanded:*:data-[slot=folder-open]:block"
+              )}
+              style={
+                {
+                  "--index": `${index * (index === 1 ? 1 : 1.2)}rem`,
+                } as React.CSSProperties
+              }
+            />
+          }
+        >
+          <ChevronRightIcon className="transition-transform" />
+          <FolderIcon data-slot="folder" className="hidden" />
+          <FolderOpenIcon data-slot="folder-open" className="hidden" />
+          {item.name}
         </CollapsibleTrigger>
 
         <CollapsibleContent>
@@ -596,10 +619,13 @@ function BlockCopyCodeButton() {
 
   return (
     <CopyButton
-      className="rounded-md border-none [&_svg]:text-foreground"
-      variant="secondary"
+      className="absolute top-1.5 right-1.5 size-7 rounded-md border-none text-muted-foreground [&_svg]:text-inherit [&_svg:not([class*='size-'])]:size-4"
+      variant="ghost"
       size="icon-xs"
       text={content}
+      idleIcon={<IconCopy />}
+      doneIcon={<IconCheck />}
+      errorIcon={<IconX />}
       onCopySuccess={() => {
         trackEvent({
           name: "copy_block_code",
@@ -663,16 +689,18 @@ function ThemePicker() {
       <Tooltip>
         <TooltipTrigger
           render={
-            <PopoverTrigger asChild>
-              <Button
-                className="bg-transparent px-1.75 shadow-none dark:border-border dark:bg-transparent dark:aria-expanded:bg-input/50"
-                variant="outline"
-                size="sm"
-                aria-label="Theme"
-              >
-                <ThemePalette cssVars={themeItem?.cssVars} />
-              </Button>
-            </PopoverTrigger>
+            <PopoverTrigger
+              render={
+                <Button
+                  className="bg-transparent px-1.75 shadow-none dark:border-border dark:bg-transparent dark:aria-expanded:bg-input/50"
+                  variant="outline"
+                  size="sm"
+                  aria-label="Theme"
+                >
+                  <ThemePalette cssVars={themeItem?.cssVars} />
+                </Button>
+              }
+            />
           }
         />
         <TooltipContent>
@@ -680,7 +708,11 @@ function ThemePicker() {
         </TooltipContent>
       </Tooltip>
 
-      <PopoverContent className="rounded-2xl p-0">
+      <PopoverContent
+        className="rounded-2xl p-0"
+        align="start"
+        alignOffset={-8}
+      >
         <Command
           className={cn(
             "**:data-[slot=command-input-wrapper]:h-12 [&_[cmdk-input-wrapper]_svg]:size-5 **:[[cmdk-input]]:h-10",
@@ -691,7 +723,7 @@ function ThemePicker() {
         >
           <CommandInput placeholder="Search theme…" />
 
-          <CommandList className="min-h-80 supports-timeline-scroll:scroll-fade-effect-y">
+          <CommandList className="min-h-80 scroll-fade">
             <CommandEmpty>No results found.</CommandEmpty>
 
             <CommandGroup heading="Current theme">
@@ -757,7 +789,7 @@ function ThemePalette({ cssVars }: { cssVars?: RegistryItem["cssVars"] }) {
         <div
           key={key}
           className={cn(
-            "flex h-4 w-2.5 shrink-0 rounded-xs ring-1 ring-foreground/15 ring-inset",
+            "flex h-4 w-2.5 shrink-0 rounded-xs inset-ring-1 inset-ring-foreground/15",
             "bg-(--color-palette) dark:bg-(--color-palette-dark)"
           )}
           style={

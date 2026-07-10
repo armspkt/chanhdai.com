@@ -1,7 +1,7 @@
 "use client"
 
-import { motion } from "motion/react"
 import { useRef } from "react"
+import { motion } from "motion/react"
 
 import { registryConfig } from "@/config/registry"
 import type { PackageManager } from "@/hooks/use-package-manager"
@@ -17,7 +17,6 @@ import {
   TabsTrigger,
 } from "./base/ui/tabs"
 import { CopyButton } from "./copy-button"
-import { getIconForPackageManager } from "./icons"
 
 const pmCommands = {
   pnpm: "pnpm dlx",
@@ -48,15 +47,13 @@ export function RegistryCommandAnimated() {
           setPackageManager(value as PackageManager)
         }}
       >
-        <div className="px-4 shadow-[inset_0_-1px_0_0] shadow-line">
-          <TabsList className="h-10 rounded-none bg-transparent p-0 dark:bg-transparent [&_svg]:me-2 [&_svg]:size-4 [&_svg]:text-muted-foreground">
-            {getIconForPackageManager(packageManager)}
-
+        <div className="bg-muted/15 px-2 shadow-[inset_0_-1px_0_0] shadow-line">
+          <TabsList className="h-10 rounded-none bg-transparent p-0 inset-ring-0 dark:bg-transparent [&_svg]:size-4 [&_svg]:text-muted-foreground">
             {Object.entries(pmCommands).map(([key]) => {
               return (
                 <TabsTrigger
                   key={key}
-                  className="h-7 rounded-lg p-0 px-2 font-mono"
+                  className="h-10 rounded-none p-0 px-2 font-mono"
                   value={key}
                 >
                   {key}
@@ -64,7 +61,7 @@ export function RegistryCommandAnimated() {
               )
             })}
 
-            <TabsIndicator className="h-0.5 translate-y-0 rounded-none bg-foreground shadow-none dark:bg-foreground" />
+            <TabsIndicator className="rounded-none border-x border-t border-line bg-background shadow-[inset_0_-1px_0_0] ring-0 inset-ring-0 shadow-background transition-none dark:bg-background" />
           </TabsList>
         </div>
 
@@ -80,7 +77,6 @@ export function RegistryCommandAnimated() {
                   value={key}
                   render={<span className="block sm:inline-block" />}
                 >
-                  <span className="select-none">$ </span>
                   {command} shadcn add{" "}
                   <span className="select-none sm:hidden" aria-hidden="true">
                     \
@@ -94,12 +90,6 @@ export function RegistryCommandAnimated() {
             <TextFlip
               className="text-foreground"
               as={motion.span}
-              variants={{
-                initial: { y: -12, opacity: 0 },
-                animate: { y: 0, opacity: 1 },
-                exit: { y: 12, opacity: 0 },
-              }}
-              interval={1.5}
               onIndexChange={(index: number) => {
                 currentItemRef.current = registryItemNames[index]
               }}
@@ -111,7 +101,8 @@ export function RegistryCommandAnimated() {
       </Tabs>
 
       <CopyButton
-        className="absolute top-1.5 right-1.5 z-10 size-7 border-none [&_svg:not([class*='size-'])]:size-3.5"
+        className="absolute top-1.5 right-1.5 z-10 size-7 border-none text-muted-foreground"
+        variant="ghost"
         size="icon-sm"
         text={() => {
           const baseCommand = pmCommands[packageManager] || pmCommands["pnpm"]

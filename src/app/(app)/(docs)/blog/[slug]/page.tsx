@@ -1,25 +1,26 @@
-import { getTableOfContents } from "fumadocs-core/content/toc"
-import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react"
-import type { Metadata } from "next"
+import type { Metadata, Route } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { getTableOfContents } from "fumadocs-core/content/toc"
+import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react"
 import type { BlogPosting as PageSchema, WithContext } from "schema-dts"
 
+import { JSON_LD_ID } from "@/config/json-ld"
+import { X_HANDLE } from "@/config/site"
+import { jsonLdBreadcrumbList, JsonLdScript } from "@/lib/json-ld"
+import { absoluteUrl } from "@/lib/utils"
+import { Kbd } from "@/components/ui/kbd"
+import { Button } from "@/components/base/ui/button"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/base/ui/tooltip"
+import { Prose } from "@/components/base/ui/typography"
 import { MDX } from "@/components/mdx"
 import { TOCInline } from "@/components/toc-inline"
 import { TOCMinimap } from "@/components/toc-minimap"
-import { Button } from "@/components/ui/button"
-import { Kbd } from "@/components/ui/kbd"
-import { Prose } from "@/components/ui/typography"
-import { SITE_INFO, X_HANDLE } from "@/config/site"
-import { PostKeyboardShortcuts } from "@/features/blog/components/post-keyboard-shortcuts"
-import { LLMCopyButtonWithViewOptions } from "@/features/blog/components/post-page-actions"
-import { PostShareMenu } from "@/features/blog/components/post-share-menu"
+import { DocKeyboardShortcuts } from "@/features/doc/components/doc-keyboard-shortcuts"
 import {
   DocContainer,
   DocContentCol,
@@ -27,22 +28,22 @@ import {
   DocLeftCol,
   DocRightCol,
 } from "@/features/doc/components/doc-layout"
+import { LLMCopyButtonWithViewOptions } from "@/features/doc/components/doc-page-actions"
 import { DocPageRoot } from "@/features/doc/components/doc-page-root"
+import { DocShareMenu } from "@/features/doc/components/doc-share-menu"
 import {
   findNeighbour,
-  getAllDocs,
+  getBlogPosts,
   getDocBySlug,
 } from "@/features/doc/data/documents"
 import type { Doc } from "@/features/doc/types/document"
-import { USER } from "@/features/portfolio/data/user"
-import { cn } from "@/lib/utils"
 
 export const revalidate = false
 export const dynamic = "force-static"
 export const dynamicParams = false
 
 export async function generateStaticParams() {
-  const docs = getAllDocs()
+  const docs = getBlogPosts()
   return docs.map((doc) => ({ slug: doc.slug }))
 }
 
@@ -58,7 +59,7 @@ export async function generateMetadata({
 
   const { title, description, image, createdAt, updatedAt } = doc.metadata
 
-  const postUrl = getDocUrl(doc)
+  const postUrl = `/blog/${doc.slug}`
   const ogImage =
     image ||
     `/og/simple?title=${encodeURIComponent(title)}&description=${encodeURIComponent(description)}`
@@ -91,22 +92,29 @@ export async function generateMetadata({
 }
 
 function getPageJsonLd(doc: Doc): WithContext<PageSchema> {
+  const postUrl = `/blog/${doc.slug}`
+
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
+    "@id": absoluteUrl(postUrl),
     headline: doc.metadata.title,
     description: doc.metadata.description,
     image:
       doc.metadata.image ||
-      `/og/simple?title=${encodeURIComponent(doc.metadata.title)}&description=${encodeURIComponent(doc.metadata.description)}`,
-    url: `${SITE_INFO.url}${getDocUrl(doc)}`,
+      absoluteUrl(
+        `/og/simple?title=${encodeURIComponent(doc.metadata.title)}&description=${encodeURIComponent(doc.metadata.description)}`
+      ),
+    url: absoluteUrl(postUrl),
     datePublished: new Date(doc.metadata.createdAt).toISOString(),
     dateModified: new Date(doc.metadata.updatedAt).toISOString(),
-    author: {
-      "@type": "Person",
-      name: USER.displayName,
-      identifier: USER.username,
-      image: USER.avatar,
+    author: { "@id": JSON_LD_ID.person },
+    mainEntityOfPage: absoluteUrl(postUrl),
+    isPartOf: {
+      "@type": "Blog",
+      "@id": absoluteUrl("/blog"),
+      name: "Blog",
+      url: absoluteUrl("/blog"),
     },
   }
 }
@@ -121,21 +129,33 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
 
   const toc = getTableOfContents(doc.content)
 
-  const allDocs = getAllDocs()
+  const allDocs = getBlogPosts()
   const { previous, next } = findNeighbour(allDocs, slug)
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(getPageJsonLd(doc)).replace(/</g, "\\u003c"),
-        }}
+      <JsonLdScript data={getPageJsonLd(doc)} />
+
+      <JsonLdScript
+        data={jsonLdBreadcrumbList([
+          {
+            name: "Home",
+            href: "/",
+          },
+          {
+            name: "Blog",
+            href: "/blog",
+          },
+          {
+            name: doc.metadata.title,
+            href: `/blog/${slug}`,
+          },
+        ])}
       />
 
-      <PostKeyboardShortcuts
-        previous={previous ? `/blog/${previous.slug}` : null}
-        next={next ? `/blog/${next.slug}` : null}
+      <DocKeyboardShortcuts
+        previous={previous ? (`/blog/${previous.slug}` as Route) : null}
+        next={next ? (`/blog/${next.slug}` as Route) : null}
       />
 
       <DocPageRoot>
@@ -144,24 +164,27 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
 
           <div className="flex items-center justify-between p-2 pl-4">
             <Button
-              className="h-7 gap-2 border-none px-0 text-muted-foreground hover:text-foreground hover:no-underline"
+              className="h-7 gap-2 border-none px-0 tracking-wider text-muted-foreground hover:text-foreground hover:no-underline"
               variant="link"
               size="sm"
-              asChild
-            >
-              <Link href="/blog">
-                <ArrowLeftIcon />
-                Blog
-              </Link>
-            </Button>
+              nativeButton={false}
+              render={
+                <Link href="/blog">
+                  <ArrowLeftIcon />
+                  Blog
+                </Link>
+              }
+            />
 
             <div className="flex items-center gap-2">
               <LLMCopyButtonWithViewOptions
-                markdownUrl={`${getDocUrl(doc)}.mdx`}
-                isComponent={doc.metadata.category === "components"}
+                markdownUrl={`/blog/${doc.slug}.mdx`}
               />
 
-              <PostShareMenu title={doc.metadata.title} url={getDocUrl(doc)} />
+              <DocShareMenu
+                title={doc.metadata.title}
+                url={`/blog/${doc.slug}`}
+              />
 
               {previous && (
                 <Tooltip>
@@ -171,20 +194,21 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
                         className="size-7 border-none"
                         variant="secondary"
                         size="icon-sm"
-                        asChild
-                      >
-                        <Link
-                          href={`/blog/${previous.slug}`}
-                          aria-label="Previous Post"
-                        >
-                          <ArrowLeftIcon />
-                        </Link>
-                      </Button>
+                        nativeButton={false}
+                        render={
+                          <Link
+                            href={`/blog/${previous.slug}`}
+                            aria-label="Previous post"
+                          >
+                            <ArrowLeftIcon />
+                          </Link>
+                        }
+                      />
                     }
                   />
                   <TooltipContent className="pr-2 pl-3">
                     <div className="flex items-center gap-3">
-                      Previous Post
+                      Previous post
                       <Kbd>
                         <ArrowLeftIcon />
                       </Kbd>
@@ -201,20 +225,21 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
                         className="size-7 border-none"
                         variant="secondary"
                         size="icon-sm"
-                        asChild
-                      >
-                        <Link
-                          href={`/blog/${next.slug}`}
-                          aria-label="Next Post"
-                        >
-                          <ArrowRightIcon />
-                        </Link>
-                      </Button>
+                        nativeButton={false}
+                        render={
+                          <Link
+                            href={`/blog/${next.slug}`}
+                            aria-label="Next post"
+                          >
+                            <ArrowRightIcon />
+                          </Link>
+                        }
+                      />
                     }
                   />
                   <TooltipContent className="pr-2 pl-3">
                     <div className="flex items-center gap-3">
-                      Next Post
+                      Next post
                       <Kbd>
                         <ArrowRightIcon />
                       </Kbd>
@@ -225,19 +250,13 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
             </div>
           </div>
 
-          <div className="screen-line-top screen-line-bottom">
-            <div
-              className={cn(
-                "h-8",
-                "before:absolute before:-left-[100vw] before:-z-1 before:h-full before:w-[200vw]",
-                "before:bg-[repeating-linear-gradient(315deg,var(--pattern-foreground)_0,var(--pattern-foreground)_1px,transparent_0,transparent_50%)] before:bg-size-[10px_10px] before:[--pattern-foreground:var(--color-line)]/56"
-              )}
-            />
+          <div className="screen-line-top screen-line-bottom py-px">
+            <div className="h-4" />
           </div>
 
           <h1
             data-slot="doc-title"
-            className="screen-line-bottom px-4 text-3xl font-semibold tracking-tight text-balance"
+            className="screen-line-bottom px-4 text-4xl font-medium tracking-tight text-balance"
           >
             {doc.metadata.title}
           </h1>
@@ -247,7 +266,7 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
           <DocLeftCol />
 
           <DocContentCol>
-            <Prose className="px-4 pt-8">
+            <Prose className="px-(--page-padding) pt-8 [--page-padding:--spacing(4)]">
               <p className="text-muted-foreground">
                 {doc.metadata.description}
               </p>
@@ -263,15 +282,12 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
           </DocContentCol>
 
           <DocRightCol>
-            <TOCMinimap items={toc} />
+            <div className="sticky top-[calc(var(--doc-cols-top,0)+(--spacing(3)))] translate-x-2 opacity-0 in-data-doc-cols-ready:opacity-100">
+              <TOCMinimap items={toc} />
+            </div>
           </DocRightCol>
         </DocGrid>
       </DocPageRoot>
     </>
   )
-}
-
-function getDocUrl(doc: Doc) {
-  const isComponent = doc.metadata.category === "components"
-  return isComponent ? `/components/${doc.slug}` : `/blog/${doc.slug}`
 }

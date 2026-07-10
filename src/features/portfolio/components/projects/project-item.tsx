@@ -1,9 +1,12 @@
-import { BoxIcon, InfinityIcon, LinkIcon } from "lucide-react"
 import Image from "next/image"
+import { addQueryParams } from "@/utils/url"
+import { BoxIcon, InfinityIcon, LinkIcon } from "lucide-react"
 
+import { UTM_PARAMS } from "@/config/site"
+import { Tag } from "@/components/ui/tag"
 import {
   Collapsible,
-  CollapsibleChevronsIcon,
+  CollapsibleChevronsUpDownIcon,
 } from "@/components/base/collapsible-animated"
 import {
   CollapsibleContent,
@@ -14,11 +17,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/base/ui/tooltip"
+import { Prose } from "@/components/base/ui/typography"
 import { Markdown } from "@/components/markdown"
-import { Tag } from "@/components/ui/tag"
-import { Prose } from "@/components/ui/typography"
-import { UTM_PARAMS } from "@/config/site"
-import { addQueryParams } from "@/utils/url"
 
 import type { Project } from "../../types/projects"
 
@@ -35,7 +35,7 @@ export function ProjectItem({
 
   return (
     <Collapsible className={className} defaultOpen={project.isExpanded}>
-      <div className="flex items-center hover:bg-accent-muted">
+      <div className="group/project flex items-center hover:bg-accent-muted">
         {project.logo ? (
           <Image
             src={project.logo}
@@ -43,7 +43,7 @@ export function ProjectItem({
             width={32}
             height={32}
             quality={100}
-            className="mx-4 flex size-6 shrink-0 select-none"
+            className="mx-4 flex size-6 shrink-0 grayscale select-none group-hover/project:grayscale-0"
             unoptimized
             aria-hidden
           />
@@ -89,19 +89,19 @@ export function ProjectItem({
                     href={addQueryParams(project.link, UTM_PARAMS)}
                     target="_blank"
                     rel="noopener"
-                    aria-label="Open Project Link"
+                    aria-label="Open project"
                   >
                     <LinkIcon className="pointer-events-none size-4" />
                   </a>
                 }
               />
               <TooltipContent>
-                <p>Open Project Link</p>
+                <p>Open project</p>
               </TooltipContent>
             </Tooltip>
 
             <div className="shrink-0 text-muted-foreground [&_svg]:size-4">
-              <CollapsibleChevronsIcon duration={0.15} />
+              <CollapsibleChevronsUpDownIcon duration={0.15} />
             </div>
           </CollapsibleTrigger>
         </div>

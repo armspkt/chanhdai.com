@@ -1,23 +1,48 @@
 import type { MetadataRoute } from "next"
 
+import { blockCategories } from "@/config/registry"
 import { SITE_INFO } from "@/config/site"
-import { getAllDocs, getDocsByCategory } from "@/features/doc/data/documents"
+import { getAllBlockStaticParams } from "@/lib/blocks"
+import { getBlogPosts, getComponentDocs } from "@/features/doc/data/documents"
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const posts = getAllDocs().map((post) => ({
+export const revalidate = false
+export const dynamic = "force-static"
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const posts = getBlogPosts().map((post) => ({
     url: `${SITE_INFO.url}/blog/${post.slug}`,
     lastModified: new Date(post.metadata.updatedAt).toISOString(),
   }))
 
-  const components = getDocsByCategory("components").map((post) => ({
+  const components = getComponentDocs().map((post) => ({
     url: `${SITE_INFO.url}/components/${post.slug}`,
     lastModified: new Date(post.metadata.updatedAt).toISOString(),
   }))
 
-  const routes = ["", "/blog", "/components"].map((route) => ({
+  const blockCategoryPages = blockCategories.map((category) => ({
+    url: `${SITE_INFO.url}/blocks/${category.name}`,
+    lastModified: new Date().toISOString(),
+  }))
+
+  const blocks = (await getAllBlockStaticParams()).map(
+    ({ category, name }) => ({
+      url: `${SITE_INFO.url}/blocks/${category}/${name}`,
+      lastModified: new Date().toISOString(),
+    })
+  )
+
+  const routes = [
+    "",
+    "/blog",
+    "/components",
+    "/components/showcase",
+    "/blocks",
+    "/sponsors",
+    "/testimonials",
+  ].map((route) => ({
     url: `${SITE_INFO.url}${route}`,
     lastModified: new Date().toISOString(),
   }))
 
-  return [...routes, ...posts, ...components]
+  return [...routes, ...posts, ...components, ...blockCategoryPages, ...blocks]
 }

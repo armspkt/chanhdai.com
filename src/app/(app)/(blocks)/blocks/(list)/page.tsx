@@ -1,9 +1,13 @@
-import type { Metadata } from "next"
 import { Fragment } from "react"
+import type { Metadata } from "next"
+import type { CollectionPage, WithContext } from "schema-dts"
 
-import { BlockDisplay } from "@/app/(preview)/components/block-display"
+import { JSON_LD_ID } from "@/config/json-ld"
 import { X_HANDLE } from "@/config/site"
-import { cn } from "@/lib/utils"
+import { jsonLdBreadcrumbList, JsonLdScript } from "@/lib/json-ld"
+import { absoluteUrl } from "@/lib/utils"
+import blocks from "@/registry/__blocks__.json"
+import { BlockDisplay } from "@/app/(preview)/components/block-display"
 
 export const dynamic = "force-static"
 export const revalidate = false
@@ -37,20 +41,46 @@ export const metadata: Metadata = {
   },
 }
 
-const FEATURED_BLOCKS = [
-  "team-01",
-  "hero-01",
-  "blog-02",
-  "blog-01",
-  "testimonials-01",
-  "testimonials-02",
-  "experience-01",
-]
+function getCollectionPageJsonLd(): WithContext<CollectionPage> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": absoluteUrl("/blocks"),
+    name: title,
+    description,
+    url: absoluteUrl("/blocks"),
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: blocks.length,
+      itemListElement: blocks.map((block, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        url: absoluteUrl(`/blocks/${block.categories[0]}/${block.name}`),
+      })),
+    },
+    isPartOf: { "@id": JSON_LD_ID.website },
+  }
+}
 
 export default function BlocksPage() {
   return (
     <>
-      {FEATURED_BLOCKS.map((name) => (
+      <JsonLdScript data={getCollectionPageJsonLd()} />
+
+      <JsonLdScript
+        data={jsonLdBreadcrumbList([
+          {
+            name: "Home",
+            href: "/",
+          },
+          {
+            name: "Blocks",
+            href: "/blocks",
+          },
+        ])}
+      />
+
+      {blocks.map(({ name }) => (
         <Fragment key={name}>
           <BlockDisplay name={name} />
           <Separator />
@@ -63,12 +93,7 @@ export default function BlocksPage() {
 function Separator() {
   return (
     <div className="screen-line-top screen-line-bottom">
-      <div
-        className={cn(
-          "h-8 before:absolute before:-left-[100vw] before:-z-1 before:h-full before:w-[200vw]",
-          "before:bg-[repeating-linear-gradient(315deg,var(--pattern-foreground)_0,var(--pattern-foreground)_1px,transparent_0,transparent_50%)] before:bg-size-[10px_10px] before:[--pattern-foreground:var(--color-line)]/56"
-        )}
-      />
+      <div className="stripe-divider" />
     </div>
   )
 }

@@ -10,19 +10,20 @@ export const USER: User = {
   bio: "Creating with code. Small details matter.",
   flipSentences: [
     "Creating with code. Small details matter.",
-    "Design Engineer",
-    "Open Source Contributor",
+    "Design Engineer.",
+    "Open source contributor.",
+    "I own a vintage iPhone.",
   ],
   address: "Ho Chi Minh City, Viet Nam",
-  phoneNumber: "Kzg0Nzc3ODg4MTQ4", // E.164 format, base64 encoded (https://t.io.vn/base64-string-converter)
-  email: "ZGFpQGNoYW5oZGFpLmNvbQ==", // base64 encoded
+  phoneNumberB64: "Kzg0Nzc3ODg4MTQ4", // E.164 format, base64 encoded (https://t.io.vn/base64-string-converter)
+  emailB64: "ZGFpQGNoYW5oZGFpLmNvbQ==", // base64 encoded
   website: "https://chanhdai.com",
   jobTitle: "Design Engineer",
   jobs: [
     {
       title: "Design Engineer",
       company: "shadcncraft",
-      website: "https://shadcncraft.com",
+      website: "https://shadcncraft.com?atp=ncdai",
       experienceId: "shadcncraft",
     },
     {
@@ -32,14 +33,21 @@ export const USER: User = {
       experienceId: "quaric",
     },
   ],
-  about: `
-- Design Engineer with 5+ years of experience, known for pixel-perfect execution and strong attention to small details.
-- Passionate about exploring new technologies and turning ideas into reality through polished, thoughtfully crafted personal projects.
-- Creator of [chanhdai.com](https://github.com/ncdai/chanhdai.com) (1.6k stars), [React Wheel Picker](https://react-wheel-picker.chanhdai.com) (16k+ weekly downloads, ▲Vercel OSS Program), and [ZaDark](https://zadark.com) (80k+ downloads, 30k+ users) — peak metrics.
+  about: `I’m Chánh Đại (call me Dai) — a Design Engineer with 5+ years of experience, known for pixel-perfect execution and an obsessive attention to detail.
+
+Passionate about exploring new technologies and turning ideas into reality through polished, thoughtfully crafted projects.
+
+Creator of [chanhdai.com](https://github.com/ncdai/chanhdai.com) (2k stars), [React Wheel Picker](https://react-wheel-picker.chanhdai.com) (30k+ weekly downloads, ▲Vercel OSS Program), and [ZaDark](https://zadark.com) (80k+ downloads, 30k+ users) — peak metrics.
 `,
   avatar: "https://assets.chanhdai.com/images/chanhdai-avatar-ghibli.webp",
+  avatarVariants: {
+    lightOff: "https://assets.chanhdai.com/images/avatar-light-off.webp",
+    lightOn: "https://assets.chanhdai.com/images/avatar-light-on.webp",
+    darkOff: "https://assets.chanhdai.com/images/avatar-dark-off.webp",
+    darkOn: "https://assets.chanhdai.com/images/avatar-dark-on.webp",
+  },
   ogImage:
-    "https://assets.chanhdai.com/images/screenshot-og-image-dark.png?v=8",
+    "https://assets.chanhdai.com/images/screenshot-og-image-dark.png?t=1778602757",
   namePronunciationUrl: "https://assets.chanhdai.com/audio/chanhdai.mp3",
   timeZone: "Asia/Ho_Chi_Minh",
   keywords: [

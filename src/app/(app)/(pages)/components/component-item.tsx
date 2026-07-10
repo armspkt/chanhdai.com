@@ -10,10 +10,7 @@ export function ComponentItem({
     <Link
       data-slot="component-item"
       className={cn(
-        "group flex items-center gap-4 p-4 pr-2 transition-[background-color] ease-out hover:bg-accent-muted",
-        "max-sm:screen-line-top max-sm:screen-line-bottom",
-        "sm:max-md:nth-[2n+1]:screen-line-top sm:max-md:nth-[2n+1]:screen-line-bottom",
-        "md:nth-[3n+1]:screen-line-top md:nth-[3n+1]:screen-line-bottom",
+        "flex items-center gap-4 p-4 pr-2 transition-[background-color] ease-out hover:bg-accent-muted",
         className
       )}
       {...props}
@@ -29,7 +26,7 @@ export function ComponentItemIcon({
     <div
       data-slot="component-item-icon"
       className={cn(
-        "relative flex size-6 shrink-0 items-center justify-center rounded-lg",
+        "relative flex size-6 shrink-0 items-center justify-center rounded-md",
         "border border-muted-foreground/15 bg-muted ring-1 ring-line ring-offset-1 ring-offset-background",
         "[&_svg]:pointer-events-none [&_svg]:text-muted-foreground [&_svg:not([class*='size-'])]:size-4",
         className

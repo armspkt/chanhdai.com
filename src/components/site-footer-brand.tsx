@@ -1,36 +1,43 @@
 "use client"
 
-import { motion, useMotionValue, useSpring } from "motion/react"
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "motion/react"
 
 const VIEWBOX_WIDTH = 1410
-const DEFAULT_GRADIENT_X = 705
 
 export function SiteFooterInteractiveLogotype() {
-  const gradientX1Raw = useMotionValue(DEFAULT_GRADIENT_X)
-  const gradientX1 = useSpring(gradientX1Raw, {
-    stiffness: 200,
-    damping: 30,
-    mass: 0.5,
-  })
+  const shouldReduceMotion = useReducedMotion()
+
+  const gradientX1Raw = useMotionValue(0.5)
+  const gradientX1 = useSpring(
+    useTransform(gradientX1Raw, [0, 1], [0, VIEWBOX_WIDTH]),
+    {
+      stiffness: 150,
+      damping: 25,
+    }
+  )
 
   const handleMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
-    const container = event.currentTarget
-    const containerRect = container.getBoundingClientRect()
-    const mouseX = event.clientX - containerRect.left
-    const containerWidth = containerRect.width
+    if (shouldReduceMotion) return
 
-    const normalizedX = (mouseX / containerWidth) * VIEWBOX_WIDTH
-    const clampedX = Math.max(0, Math.min(VIEWBOX_WIDTH, normalizedX))
-
-    gradientX1Raw.set(clampedX)
+    const containerRect = event.currentTarget.getBoundingClientRect()
+    gradientX1Raw.set(
+      (event.clientX - containerRect.left) / containerRect.width
+    )
   }
 
   const handleMouseLeave = () => {
-    gradientX1Raw.set(DEFAULT_GRADIENT_X)
+    if (shouldReduceMotion) return
+    gradientX1Raw.set(0.5)
   }
 
   return (
-    <div className="screen-line-bottom after:z-1 after:bg-foreground/10">
+    <div className="screen-line-bottom after:z-1 after:bg-foreground/15">
       <div
         className="overflow-hidden"
         onMouseMove={handleMouseMove}
@@ -78,6 +85,15 @@ export function SiteFooterInteractiveLogotype() {
           </svg>
         </div>
       </div>
+
+      <div
+        className="pointer-events-none absolute bottom-0 left-1/2 hidden h-px w-[50%] max-w-full -translate-x-1/2 dark:block"
+        style={{
+          background:
+            "linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(255, 255, 255, 0) 0%, rgba(228, 228, 231, 0.3) 50%, rgba(0, 0, 0, 0) 100%)",
+        }}
+        aria-hidden
+      />
     </div>
   )
 }

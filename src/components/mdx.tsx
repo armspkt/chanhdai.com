@@ -5,24 +5,6 @@ import rehypeExternalLinks from "rehype-external-links"
 import rehypeSlug from "rehype-slug"
 import remarkGfm from "remark-gfm"
 
-import {
-  Tabs,
-  TabsContent,
-  TabsIndicator,
-  TabsList,
-  TabsTrigger,
-} from "@/components/base/ui/tabs"
-import { CodeCollapsibleWrapper } from "@/components/code-collapsible-wrapper"
-import { ComponentSource } from "@/components/component-source"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
-import { Code, Heading } from "@/components/ui/typography"
 import { UTM_PARAMS } from "@/config/site"
 import { generator } from "@/lib/auto-type-table"
 import { rehypeAddQueryParams } from "@/lib/rehype-add-query-params"
@@ -35,14 +17,35 @@ import { rehypeComponent } from "@/lib/rehype-component"
 import { rehypeNpmCommand } from "@/lib/rehype-npm-command"
 import { remarkCodeImport } from "@/lib/remark-code-import"
 import { cn } from "@/lib/utils"
-import { AutoTypeTable } from "@/registry/components/auto-type-table"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import {
+  Tabs,
+  TabsContent,
+  TabsIndicator,
+  TabsList,
+  TabsTrigger,
+} from "@/components/base/ui/tabs"
+import { Code } from "@/components/base/ui/typography"
+import { CodeCollapsibleWrapper } from "@/components/code-collapsible-wrapper"
+import { ComponentSource } from "@/components/component-source"
+import { AutoTypeTable } from "@/features/doc/components/auto-type-table"
+import { DocSponsors } from "@/features/doc/components/doc-sponsors"
+import { DocTestimonial } from "@/features/doc/components/doc-testimonial"
+import { DocTestimonial2 } from "@/features/doc/components/doc-testimonial-2"
 
 import { Callout } from "./callout"
 import { CodeTabs } from "./code-tabs"
-import { ComponentPreviewV2 as ComponentPreview } from "./component-preview-v2"
+import { ComponentPreview } from "./component-preview"
 import { FramedImage, IframeEmbed, YouTubeEmbed } from "./embed"
+import { Heading } from "./heading"
 import { mdxCodeBlockComponents } from "./mdx-code-block"
-import { Testimonial } from "./testimonial"
 
 const components: MDXRemoteProps["components"] = {
   h1: (props: React.ComponentProps<"h1">) => <Heading as="h1" {...props} />,
@@ -64,9 +67,13 @@ const components: MDXRemoteProps["components"] = {
   CodeCollapsibleWrapper,
   CodeTabs,
   Callout,
-  Steps: (props) => (
+  Steps: ({ className, ...props }: React.ComponentProps<"div">) => (
     <div
-      className="md:ml-3.5 md:border-l md:pl-7.5 prose-h3:text-lg prose-h3:text-wrap"
+      className={cn(
+        "relative md:ml-3 md:pl-7 prose-h3:text-base",
+        "before:pointer-events-none before:absolute before:top-0 before:left-0 before:hidden before:h-full before:w-px before:-translate-x-1/2 before:bg-line before:md:flex",
+        className
+      )}
       {...props}
     />
   ),
@@ -88,7 +95,9 @@ const components: MDXRemoteProps["components"] = {
   YouTubeEmbed,
   IframeEmbed,
   FramedImage,
-  Testimonial,
+  DocTestimonial,
+  DocTestimonial2,
+  DocSponsors,
   AutoTypeTable: (props) => <AutoTypeTable {...props} generator={generator} />,
 }
 

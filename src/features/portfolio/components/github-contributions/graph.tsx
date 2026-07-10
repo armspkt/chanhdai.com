@@ -1,15 +1,15 @@
 "use client"
 
+import { use } from "react"
 import { format } from "date-fns"
 import { LoaderIcon } from "lucide-react"
-import { use } from "react"
 
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/base/ui/tooltip"
-import type { Activity } from "@/components/kibo-ui/contribution-graph"
+import type { Activity } from "@/registry/components/contribution-graph"
 import {
   ContributionGraph,
   ContributionGraphBlock,
@@ -17,9 +17,7 @@ import {
   ContributionGraphFooter,
   ContributionGraphLegend,
   ContributionGraphTotalCount,
-} from "@/components/kibo-ui/contribution-graph"
-import { GITHUB_USERNAME, UTM_PARAMS } from "@/config/site"
-import { addQueryParams } from "@/utils/url"
+} from "@/registry/components/contribution-graph"
 
 export function GitHubContributionGraph({
   contributions,
@@ -30,15 +28,17 @@ export function GitHubContributionGraph({
 
   return (
     <ContributionGraph
-      className="mx-auto py-2"
+      className="mx-auto gap-4 py-4"
       data={data}
-      blockSize={11}
-      blockMargin={3}
-      blockRadius={2}
+      blockSize={12}
+      blockMargin={2}
+      blockRadius={0}
+      aria-label="GitHub Contributions Graph"
     >
       <ContributionGraphCalendar
-        className="no-scrollbar px-2"
+        className="px-4 **:data-[slot=month-labels]:text-muted-foreground"
         title="GitHub Contributions"
+        aria-hidden
       >
         {({ activity, dayIndex, weekIndex }) => (
           <Tooltip>
@@ -63,28 +63,17 @@ export function GitHubContributionGraph({
         )}
       </ContributionGraphCalendar>
 
-      <ContributionGraphFooter className="px-2">
+      <ContributionGraphFooter className="gap-4 px-4 leading-none">
         <ContributionGraphTotalCount>
-          {({ totalCount, year }) => (
+          {({ totalCount }) => (
             <div className="text-muted-foreground">
-              {totalCount.toLocaleString("en")} contributions in {year} on{" "}
-              <a
-                className="link-underline"
-                href={addQueryParams(
-                  `https://github.com/${GITHUB_USERNAME}`,
-                  UTM_PARAMS
-                )}
-                target="_blank"
-                rel="noopener"
-              >
-                GitHub
-              </a>
-              .
+              {totalCount.toLocaleString("en")} contributions in the past 365
+              days.
             </div>
           )}
         </ContributionGraphTotalCount>
 
-        <ContributionGraphLegend />
+        <ContributionGraphLegend aria-hidden />
       </ContributionGraphFooter>
     </ContributionGraph>
   )
@@ -92,7 +81,7 @@ export function GitHubContributionGraph({
 
 export function GitHubContributionFallback() {
   return (
-    <div className="flex h-40.5 w-full items-center justify-center">
+    <div className="flex h-45 w-full items-center justify-center">
       <LoaderIcon className="animate-spin text-muted-foreground" />
     </div>
   )

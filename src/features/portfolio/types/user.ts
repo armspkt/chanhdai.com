@@ -1,3 +1,5 @@
+import type { AvatarLightsVariants } from "@/features/portfolio/components/avatar-lights"
+
 export type User = {
   firstName: string
   lastName: string
@@ -14,9 +16,9 @@ export type User = {
   /** General location for display */
   address: string
   /** E.164 format, base64 encoded (https://t.io.vn/base64-string-converter) */
-  phoneNumber: string
+  phoneNumberB64: string
   /** base64 encoded (https://t.io.vn/base64-string-converter) */
-  email: string
+  emailB64: string
   /** Personal/homepage URL */
   website: string
   /** Primary/current role shown on profile */
@@ -32,6 +34,8 @@ export type User = {
   about: string
   /** Public URL to avatar image */
   avatar: string
+  /** Different avatar variants based on theme and lighting */
+  avatarVariants: AvatarLightsVariants
   /** Open Graph image URL for social sharing */
   ogImage: string
   /** Audio URL for name pronunciation */

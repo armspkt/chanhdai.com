@@ -1,46 +1,52 @@
-import type { SocialLink } from "../types/social-links"
+import type { SocialProfile } from "@/features/portfolio/types/social-links"
 
-export const SOCIAL_LINKS: SocialLink[] = [
-  {
-    icon: "https://assets.chanhdai.com/images/link-icons/x.webp?v=2",
+/**
+ * Keyed registry of social profiles — the single source of truth. Icons are
+ * bound separately in `social-link-icons.tsx` (keyed by the same `SocialName`),
+ * so adding a profile here forces the icon map to stay in sync at compile time.
+ */
+export const SOCIAL = {
+  x: {
     title: "X",
-    subtitle: "@iamncdai",
+    handle: "@iamncdai",
     href: "https://x.com/iamncdai",
+    sameAs: true,
   },
-  {
-    icon: "https://assets.chanhdai.com/images/link-icons/github.webp?v=2",
+  github: {
     title: "GitHub",
-    subtitle: "ncdai",
+    handle: "ncdai",
     href: "https://github.com/ncdai",
+    sameAs: true,
   },
-  {
-    icon: "https://assets.chanhdai.com/images/link-icons/linkedin.webp?v=2",
+  linkedin: {
     title: "LinkedIn",
-    subtitle: "ncdai",
+    handle: "ncdai",
     href: "https://linkedin.com/in/ncdai",
+    sameAs: true,
   },
-  {
-    icon: "https://assets.chanhdai.com/images/link-icons/dailydotdev.webp?v=2",
+  dailydotdev: {
     title: "daily.dev",
-    subtitle: "@ncdai",
+    handle: "@ncdai",
     href: "https://app.daily.dev/ncdai",
+    sameAs: true,
   },
-  {
-    icon: "https://assets.chanhdai.com/images/link-icons/discord.webp?v=2",
+  discord: {
     title: "Discord",
-    subtitle: "ncdai",
+    handle: "ncdai",
     href: "https://discord.com/users/1186630645443739651",
   },
-  // {
-  //   icon: "https://assets.chanhdai.com/images/link-icons/zalo.webp?v=2",
-  //   title: "Zalo",
-  //   subtitle: "Quaric",
-  //   href: "https://zalo.me/2353934240045322830",
-  // },
-  {
-    icon: "https://assets.chanhdai.com/images/link-icons/youtube.webp?v=2",
+  youtube: {
     title: "YouTube",
-    subtitle: "@ncdai",
+    handle: "@ncdai",
     href: "https://www.youtube.com/@ncdai",
+    sameAs: true,
   },
-]
+} satisfies Record<string, SocialProfile>
+
+export type SocialName = keyof typeof SOCIAL
+
+export type SocialLink = SocialProfile & { name: SocialName }
+
+export const SOCIAL_LINKS: SocialLink[] = (
+  Object.entries(SOCIAL) as [SocialName, SocialProfile][]
+).map(([name, profile]) => ({ name, ...profile }))

@@ -12,14 +12,82 @@ export const styles: Registry["items"] = [
     },
     css: {
       "@utility screen-line-top": {
-        "@apply relative before:absolute before:top-0 before:-left-[100vw] before:-z-1 before:h-px before:w-[200vw] before:bg-line":
+        "@apply relative before:absolute before:top-0 before:left-[-100vw] before:-z-1 before:h-px before:w-[200vw] before:bg-line":
           {},
       },
       "@utility screen-line-bottom": {
-        "@apply relative after:absolute after:bottom-0 after:-left-[100vw] after:-z-1 after:h-px after:w-[200vw] after:bg-line":
+        "@apply relative after:absolute after:bottom-0 after:left-[-100vw] after:-z-1 after:h-px after:w-[200vw] after:bg-line":
           {},
       },
     },
+  },
+  {
+    name: "theme-toggle-effect-triangle",
+    type: "registry:style",
+    cssVars: {
+      theme: {
+        "expo-out":
+          "linear(0 0%, 0.1684 2.66%, 0.3165 5.49%, 0.446 8.52%, 0.5581 11.78%, 0.6535 15.29%, 0.7341 19.11%, 0.8011 23.3%, 0.8557 27.93%, 0.8962 32.68%, 0.9283 38.01%, 0.9529 44.08%, 0.9711 51.14%, 0.9833 59.06%, 0.9915 68.74%, 1 100%)",
+      },
+    },
+    css: {
+      "@layer base": {
+        "::view-transition-group(root)": {
+          "animation-timing-function": "var(--expo-out)",
+        },
+        "::view-transition-old(root),.dark::view-transition-old(root)": {
+          animation: "none",
+          "animation-fill-mode": "both",
+          "z-index": "-1",
+        },
+        "::view-transition-new(root)": {
+          mask: `url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path d="m20 0 20 35H0z" fill="white"/></svg>') center / 0 no-repeat`,
+          animation: "scale 0.7s",
+          "animation-fill-mode": "both",
+        },
+        "@keyframes scale": {
+          to: {
+            "mask-size": "300vmax",
+          },
+        },
+      },
+    },
+    categories: ["effects"],
+    docs: "https://chanhdai.com/components/theme-toggle-effect",
+  },
+  {
+    name: "theme-toggle-effect-triangle-blur",
+    type: "registry:style",
+    cssVars: {
+      theme: {
+        "expo-out":
+          "linear(0 0%, 0.1684 2.66%, 0.3165 5.49%, 0.446 8.52%, 0.5581 11.78%, 0.6535 15.29%, 0.7341 19.11%, 0.8011 23.3%, 0.8557 27.93%, 0.8962 32.68%, 0.9283 38.01%, 0.9529 44.08%, 0.9711 51.14%, 0.9833 59.06%, 0.9915 68.74%, 1 100%)",
+      },
+    },
+    css: {
+      "@layer base": {
+        "::view-transition-group(root)": {
+          "animation-timing-function": "var(--expo-out)",
+        },
+        "::view-transition-old(root),.dark::view-transition-old(root)": {
+          animation: "none",
+          "animation-fill-mode": "both",
+          "z-index": "-1",
+        },
+        "::view-transition-new(root)": {
+          mask: `url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path d="m20 0 20 35H0z" fill="white" filter="url(%23blur)"/><defs><filter id="blur"><feGaussianBlur stdDeviation="1"/></filter></defs></svg>') center / 0 no-repeat`,
+          animation: "scale 0.7s",
+          "animation-fill-mode": "both",
+        },
+        "@keyframes scale": {
+          to: {
+            "mask-size": "300vmax",
+          },
+        },
+      },
+    },
+    categories: ["effects"],
+    docs: "https://chanhdai.com/components/theme-toggle-effect",
   },
   {
     name: "theme-toggle-effect-circle",
@@ -52,6 +120,7 @@ export const styles: Registry["items"] = [
         },
       },
     },
+    categories: ["effects"],
     docs: "https://chanhdai.com/components/theme-toggle-effect",
   },
   {
@@ -89,6 +158,7 @@ export const styles: Registry["items"] = [
         },
       },
     },
+    categories: ["effects"],
     docs: "https://chanhdai.com/components/theme-toggle-effect",
   },
   {
@@ -125,6 +195,7 @@ export const styles: Registry["items"] = [
         },
       },
     },
+    categories: ["effects"],
     docs: "https://chanhdai.com/components/theme-toggle-effect",
   },
   {
@@ -173,6 +244,7 @@ export const styles: Registry["items"] = [
         },
       },
     },
+    categories: ["effects"],
     docs: "https://chanhdai.com/components/theme-toggle-effect",
   },
   {
@@ -208,6 +280,29 @@ export const styles: Registry["items"] = [
         },
       },
     },
+    categories: ["effects"],
     docs: "https://chanhdai.com/components/theme-toggle-effect",
+  },
+  {
+    name: "thin-scrollbar",
+    type: "registry:style",
+    css: {
+      "@layer base": {
+        "::-webkit-scrollbar": {
+          width: "5px",
+        },
+        "::-webkit-scrollbar-track": {
+          background: "transparent",
+        },
+        "::-webkit-scrollbar-thumb": {
+          background: "var(--border)",
+          "border-radius": "5px",
+        },
+        "*": {
+          "scrollbar-width": "thin",
+          "scrollbar-color": "var(--border) transparent",
+        },
+      },
+    },
   },
 ]

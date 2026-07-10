@@ -1,24 +1,26 @@
 import "@/styles/globals.css"
 
-import { GoogleTagManager } from "@next/third-parties/google"
 import type { Metadata, Viewport } from "next"
 import Script from "next/script"
+import { GoogleTagManager } from "@next/third-parties/google"
 import { NuqsAdapter } from "nuqs/adapters/next/app"
 import type { WebSite, WithContext } from "schema-dts"
 
-import { DuckFollower } from "@/components/duck-follower"
-import { Providers } from "@/components/providers"
+import { JSON_LD_ID, personJsonLd } from "@/config/json-ld"
 import { META_THEME_COLORS, SITE_INFO, X_HANDLE } from "@/config/site"
-import { USER } from "@/features/portfolio/data/user"
 import { fontVariables } from "@/lib/fonts"
+import { JsonLdScript } from "@/lib/json-ld"
+import { Providers } from "@/components/providers"
+import { USER } from "@/features/portfolio/data/user"
 
 function getWebSiteJsonLd(): WithContext<WebSite> {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": JSON_LD_ID.website,
     name: SITE_INFO.name,
     url: SITE_INFO.url,
-    alternateName: [USER.username],
+    author: personJsonLd,
   }
 }
 
@@ -80,11 +82,19 @@ export const metadata: Metadata = {
     icon: [
       {
         url: "https://assets.chanhdai.com/images/favicon.ico",
-        sizes: "any",
+        sizes: "32x32",
       },
       {
         url: "https://assets.chanhdai.com/images/favicon.svg",
+        sizes: "any",
         type: "image/svg+xml",
+        media: "(prefers-color-scheme: light)",
+      },
+      {
+        url: "https://assets.chanhdai.com/images/favicon-dark.svg",
+        sizes: "any",
+        type: "image/svg+xml",
+        media: "(prefers-color-scheme: dark)",
       },
     ],
     apple: {
@@ -101,6 +111,8 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: META_THEME_COLORS.light,
 }
+
+const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT
 
 export default function RootLayout({
   children,
@@ -120,11 +132,25 @@ export default function RootLayout({
          */}
         <Script src={`data:text/javascript;base64,${btoa(darkModeScript)}`} />
         <script
-          type="application/ld+json"
+          type="text/javascript"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(getWebSiteJsonLd()).replace(/</g, "\\u003c"),
+            __html: `
+              try {
+                var value = localStorage.getItem('avatarLights');
+                document.documentElement.dataset.avatarLights = JSON.parse(value || '"on"');
+              } catch(_) {}
+            `,
           }}
         />
+        <JsonLdScript data={getWebSiteJsonLd()} />
+        {ADSENSE_CLIENT && (
+          <Script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
+            crossOrigin="anonymous"
+            strategy="afterInteractive"
+          />
+        )}
       </head>
 
       {process.env.NEXT_PUBLIC_GTM_ID && (
@@ -133,10 +159,7 @@ export default function RootLayout({
 
       <body>
         <Providers>
-          <NuqsAdapter>
-            {children}
-            <DuckFollower />
-          </NuqsAdapter>
+          <NuqsAdapter>{children}</NuqsAdapter>
         </Providers>
       </body>
     </html>

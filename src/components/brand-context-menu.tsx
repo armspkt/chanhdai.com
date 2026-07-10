@@ -1,34 +1,35 @@
 "use client"
 
-import { DownloadIcon, TriangleDashedIcon, TypeIcon } from "lucide-react"
 import Link from "next/link"
-import { useTheme } from "next-themes"
+import { copyText } from "@/utils/copy"
+import { useTiks } from "@rexa-developer/tiks/react"
+import { Download, SquareDashed, Type } from "lucide-react"
 import { toast } from "sonner"
 
-import { copyText } from "@/utils/copy"
-
-import { ChanhDaiMark, getMarkSVG } from "./chanhdai-mark"
-import { getWordmarkSVG } from "./chanhdai-wordmark"
 import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
+  ContextMenuSeparator,
   ContextMenuTrigger,
-} from "./ui/context-menu"
+} from "@/components/base/ui/context-menu"
+
+import { ChanhDaiMark, getMarkSVG } from "./chanhdai-mark"
+import { getWordmarkSVG } from "./chanhdai-wordmark"
 
 export function BrandContextMenu({ children }: { children: React.ReactNode }) {
-  const { resolvedTheme } = useTheme()
+  const { success } = useTiks()
 
   return (
     <ContextMenu>
-      <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
+      <ContextMenuTrigger>{children}</ContextMenuTrigger>
 
       <ContextMenuContent className="w-fit">
         <ContextMenuItem
           onClick={() => {
-            const svg = getMarkSVG(resolvedTheme === "light" ? "#000" : "#fff")
-            copyText(svg)
+            copyText(getMarkSVG())
             toast.success("Mark as SVG copied")
+            success()
           }}
         >
           <ChanhDaiMark />
@@ -37,31 +38,37 @@ export function BrandContextMenu({ children }: { children: React.ReactNode }) {
 
         <ContextMenuItem
           onClick={() => {
-            const svg = getWordmarkSVG(
-              resolvedTheme === "light" ? "#000" : "#fff"
-            )
-            copyText(svg)
+            copyText(getWordmarkSVG())
             toast.success("Logotype as SVG copied")
+            success()
           }}
         >
-          <TypeIcon />
+          <Type />
           Copy Logotype as SVG
         </ContextMenuItem>
 
-        <ContextMenuItem asChild>
-          <Link href="/blog/chanhdai-brand">
-            <TriangleDashedIcon />
-            Brand Guidelines
-          </Link>
-        </ContextMenuItem>
+        <ContextMenuSeparator />
 
-        <ContextMenuItem asChild>
-          <a href="https://assets.chanhdai.com/chanhdai-brand.zip" download>
-            <DownloadIcon />
-            Download Brand Assets
-          </a>
-        </ContextMenuItem>
+        <ContextMenuItem
+          render={
+            <Link href="/blog/chanhdai-brand">
+              <SquareDashed />
+              Brand Guidelines
+            </Link>
+          }
+        />
+
+        <ContextMenuItem
+          render={
+            <a href="https://assets.chanhdai.com/chanhdai-brand.zip" download>
+              <Download />
+              Download Brand Assets
+            </a>
+          }
+        />
       </ContextMenuContent>
     </ContextMenu>
   )
 }
+
+export default BrandContextMenu

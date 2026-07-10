@@ -1,30 +1,32 @@
+import { escapeXml, toISODateSafe } from "@/utils/string"
+
 import { SITE_INFO } from "@/config/site"
-import { getAllDocs } from "@/features/doc/data/documents"
+import { getBlogPosts } from "@/features/doc/data/documents"
 
 export const revalidate = false
 export const dynamic = "force-static"
 
 export function GET() {
-  const allPosts = getAllDocs()
-
-  const itemsXml = allPosts
-    .map(
-      (post) =>
-        `<item>
-          <title>${post.metadata.title}</title>
-          <link>${SITE_INFO.url}/blog/${post.slug}</link>
-          <description>${post.metadata.description || ""}</description>
-          <pubDate>${new Date(post.metadata.createdAt).toISOString()}</pubDate>
+  const itemsXml = getBlogPosts()
+    .map((doc) => {
+      const pubDate = toISODateSafe(doc.metadata.createdAt)
+      if (!pubDate) return null
+      return `<item>
+          <title>${escapeXml(doc.metadata.title)}</title>
+          <link>${SITE_INFO.url}/blog/${doc.slug}</link>
+          <description>${escapeXml(doc.metadata.description || "")}</description>
+          <pubDate>${pubDate}</pubDate>
         </item>`
-    )
+    })
+    .filter(Boolean)
     .join("\n")
 
   const rssFeed = `<?xml version="1.0" encoding="UTF-8" ?>
   <rss version="2.0">
     <channel>
       <title>Blog | ${SITE_INFO.name}</title>
-      <link>${SITE_INFO.url}</link>
-      <description>${SITE_INFO.description}</description>
+      <link>${SITE_INFO.url}/blog</link>
+      <description>Writing about code, design, and everything in between.</description>
       ${itemsXml}
     </channel>
   </rss>`

@@ -1,49 +1,41 @@
+import { AvatarLights } from "@/features/portfolio/components/avatar-lights"
 import { USER } from "@/features/portfolio/data/user"
-import { TextFlip } from "@/registry/components/text-flip"
 
-import { AvatarElectricEffect } from "./avatar-electric-effect"
+import { AvatarLightsToggle } from "./avatar-lights-toggle"
+import { ChanhDaiMarkIsometric } from "./chanhdai-mark-isometric"
+import { FlipSentences } from "./flip-sentences"
 import { PronounceMyName } from "./pronounce-my-name"
 import { VerifiedIcon } from "./verified-icon"
 
 export function ProfileHeader() {
   return (
-    <div className="screen-line-bottom flex border-x border-line">
-      <div className="shrink-0 border-r border-line">
-        <div className="mx-0.5 my-0.75">
-          <AvatarElectricEffect>
-            <img
-              className="size-30 rounded-full ring-1 ring-border ring-offset-2 ring-offset-background select-none sm:size-40"
-              alt="Avatar"
-              src={USER.avatar}
-              fetchPriority="high"
+    <div className="screen-line-bottom grid grid-cols-[auto_1fr] grid-rows-[1fr_auto] overflow-y-clip border-x border-line">
+      <figure className="relative col-span-2 p-2 sm:col-span-1 sm:col-start-2 sm:p-4">
+        <ChanhDaiMarkIsometric />
+        <figcaption className="pointer-events-none absolute right-2 bottom-2 font-mono text-xs leading-none text-zinc-400 select-none sm:right-4 dark:text-zinc-700">
+          FIG_001
+        </figcaption>
+      </figure>
+
+      <div className="flex flex-col sm:row-span-2 sm:row-start-1">
+        <div className="screen-line-top mt-auto shrink-0 border-r border-line">
+          <AvatarLightsToggle className="group/avatar-lights-toggle mx-0.5 my-0.75 flex outline-none">
+            <AvatarLights
+              className="ring-border ring-offset-background group-focus-visible/avatar-lights-toggle:ring-1 group-focus-visible/avatar-lights-toggle:ring-offset-2"
+              variants={USER.avatarVariants}
             />
-          </AvatarElectricEffect>
+          </AvatarLightsToggle>
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col">
-        <div className="flex grow items-end pb-1 pl-4">
-          <div
-            className="line-clamp-1 font-mono text-xs text-zinc-300 select-none max-sm:hidden dark:text-zinc-800"
-            aria-hidden
-          >
-            {"text-3xl "}
-            <span className="inline dark:hidden">text-zinc-950</span>
-            <span className="hidden dark:inline">text-zinc-50</span>
-            {" font-medium"}
-          </div>
-        </div>
-
-        <div className="border-t border-line">
+      <div className="flex flex-col">
+        <div className="z-1 mt-auto border-t border-line">
           <div className="flex items-center gap-2 pl-4">
-            <h1 className="-translate-y-px text-3xl font-semibold tracking-tight">
+            <h1 className="-translate-y-px text-[2rem]/none font-medium tracking-tight">
               {USER.displayName}
             </h1>
 
-            <VerifiedIcon
-              className="size-4.5 text-info select-none"
-              aria-label="Verified"
-            />
+            <VerifiedIcon className="size-4.5 select-none" aria-hidden />
 
             {USER.namePronunciationUrl && (
               <PronounceMyName
@@ -52,19 +44,9 @@ export function ProfileHeader() {
             )}
           </div>
 
-          <div className="h-12.5 border-t border-line py-1 pl-4 sm:h-9">
-            <TextFlip
-              className="font-mono text-sm text-balance text-muted-foreground"
-              variants={{
-                initial: { y: -10, opacity: 0 },
-                animate: { y: -1, opacity: 1 },
-                exit: { y: 10, opacity: 0 },
-              }}
-              interval={1.5}
-            >
-              {USER.flipSentences}
-            </TextFlip>
-          </div>
+          <FlipSentences className="h-12.5 border-t border-line py-1 pl-4 sm:h-9">
+            {USER.flipSentences}
+          </FlipSentences>
         </div>
       </div>
     </div>
